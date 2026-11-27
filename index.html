@@ -33,6 +33,68 @@
   window.supabaseClient = supabaseClient;
 
   console.log("Supabase connected");
-</script> </body>
+</script> <!-- APARTMENTS FROM SUPABASE -->
+<section id="apartments-section" style="padding: 30px 15px;">
+  <h2>Available Apartments</h2>
+
+  <div id="apartments-list">
+    Loading apartments...
+  </div>
+</section>
+
+<script>
+async function loadApartments() {
+  const container = document.getElementById("apartments-list");
+
+  const { data, error } = await window.supabaseClient
+    .from("apartments_new")
+    .select("*")
+    .eq("status", "available")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Failed to load apartments.";
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "No apartments available yet.";
+    return;
+  }
+
+  data.forEach(apartment => {
+    const card = document.createElement("div");
+
+    card.style.border = "1px solid #ddd";
+    card.style.padding = "15px";
+    card.style.marginBottom = "15px";
+    card.style.borderRadius = "10px";
+
+    const title = document.createElement("h3");
+    title.textContent = apartment.title || "Apartment";
+
+    const location = document.createElement("p");
+    location.textContent = "Location: " + (apartment.location || "");
+
+    const price = document.createElement("p");
+    price.textContent = "Price: " + (apartment.currency || "") + " " + (apartment.price || "");
+
+    const bedrooms = document.createElement("p");
+    bedrooms.textContent = "Bedrooms: " + (apartment.bedrooms ?? "");
+
+    const description = document.createElement("p");
+    description.textContent = apartment.description || "";
+
+    card.append(title, location, price, bedrooms, description);
+    container.appendChild(card);
+  });
+}
+
+loadApartments();
+</script>
+  </body>
 </html>
 
