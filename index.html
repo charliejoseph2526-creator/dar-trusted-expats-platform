@@ -61,9 +61,7 @@ async function loadApartments() {
   container.innerHTML = "";
 
   if (!data || data.length === 0) {
-    container.textContent = "No apartments available yet.";
-    return;
-  }
+    container.textContent = "Failed to load apartments: " + error.message;
 
   data.forEach(apartment => {
     const card = document.createElement("div");
